@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ notice_title }} – {{ building_name }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 30px auto; background: #fff; border-radius: 8px; overflow: hidden; }
+    .header { background: #1a56db; color: #fff; padding: 24px 32px; }
+    .header h1 { margin: 0 0 4px; font-size: 22px; }
+    .header p { margin: 0; font-size: 13px; opacity: 0.8; }
+    .body { padding: 32px; color: #333; line-height: 1.8; }
+    .notice-box { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px 20px; border-radius: 0 6px 6px 0; margin: 16px 0; }
+    .footer { background: #f4f4f4; padding: 16px 32px; font-size: 12px; color: #888; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>{{ building_name }}</h1>
+      <p>Notice Board</p>
+    </div>
+    <div class="body">
+      <p>Dear {{ first_name }},</p>
+      <p>A new notice has been published by the management:</p>
+      <div class="notice-box">
+        <h3 style="margin:0 0 8px;">{{ notice_title }}</h3>
+        <p style="margin:0;">{{ notice_content }}</p>
+      </div>
+      <p style="font-size:13px; color:#6b7280; margin-top:20px;">
+        Please log in to the resident portal for more details and to view attachments.
+      </p>
+    </div>
+    <div class="footer">
+      &copy; {{ app_name }}. This is an automated message, please do not reply.
+    </div>
+  </div>
+</body>
+</html>

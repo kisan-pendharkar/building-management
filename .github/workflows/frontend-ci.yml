@@ -1,0 +1,72 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+
+jobs:
+  build:
+    name: Type Check, Build & Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Type check (TypeScript)
+        run: |
+          cd frontend
+          npx tsc --noEmit
+
+      - name: Lint (ESLint)
+        run: |
+          cd frontend
+          npm run lint || true
+        continue-on-error: true
+
+      - name: Build production bundle
+        run: |
+          cd frontend
+          npm run build
+        env:
+          VITE_API_BASE_URL: http://localhost:8000/api/v1
+          VITE_APP_NAME: Building Management System
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          retention-days: 7
+
+      - name: Build Docker image
+        run: |
+          docker build ./frontend -t bms-frontend:test \
+            --build-arg VITE_API_BASE_URL=http://localhost:8000/api/v1 \
+            --build-arg VITE_APP_NAME="Building Management System"
+
+      - name: Verify Docker image serves content
+        run: |
+          docker run -d --name bms_frontend_test -p 3001:80 bms-frontend:test
+          sleep 3
+          curl -f http://localhost:3001 || (docker logs bms_frontend_test && exit 1)
+          docker rm -f bms_frontend_test

@@ -1,0 +1,154 @@
+# =============================================================================
+# Building Management System – .gitignore
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.manifest
+*.spec
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.pytype/
+cProfile/
+*.prof
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.coveragerc
+
+# ---------------------------------------------------------------------------
+# Node / Frontend
+# ---------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+.npm
+.yarn-integrity
+
+# Build output
+frontend/dist/
+frontend/build/
+
+# Local env files (Vite)
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# TypeScript
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Docker / Compose
+# ---------------------------------------------------------------------------
+*.log
+docker-compose.override.yml
+
+# ---------------------------------------------------------------------------
+# IDE and editors
+# ---------------------------------------------------------------------------
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.sublime-project
+.history/
+
+# ---------------------------------------------------------------------------
+# OS generated files
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Application specific
+# ---------------------------------------------------------------------------
+
+# Uploaded files (user-generated content)
+backend/uploads/
+uploads/
+
+# Alembic auto-generated migration files – keep only hand-crafted ones
+# Remove this line if you want to commit all migrations
+# alembic/versions/*.py
+# Keep the placeholder
+!alembic/versions/.gitkeep
+
+# Celery beat schedule database
+celerybeat-schedule
+celerybeat-schedule.db
+celery-beat.db
+
+# ---------------------------------------------------------------------------
+# Secrets and credentials (never commit these)
+# ---------------------------------------------------------------------------
+.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials.json
+service-account.json
+gcp-credentials.json
+
+# SSL certificates (production)
+devops/nginx/ssl/
+devops/nginx/certbot/
