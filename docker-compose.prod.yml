@@ -1,0 +1,140 @@
+version: "3.9"
+
+# Production overrides – use with:
+#   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL – no exposed ports in production (internal access only)
+  # ---------------------------------------------------------------------------
+  postgres:
+    restart: always
+    ports: []
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+  # ---------------------------------------------------------------------------
+  # Redis – no exposed ports in production
+  # ---------------------------------------------------------------------------
+  redis:
+    restart: always
+    ports: []
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:-}
+
+  # ---------------------------------------------------------------------------
+  # RabbitMQ – no management UI port in production
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    restart: always
+    ports: []
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+
+  # ---------------------------------------------------------------------------
+  # Backend – no volume mounts, production mode
+  # ---------------------------------------------------------------------------
+  backend:
+    restart: always
+    volumes: []
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+    ports: []
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  # ---------------------------------------------------------------------------
+  # Celery Worker – production concurrency
+  # ---------------------------------------------------------------------------
+  celery_worker:
+    restart: always
+    command: celery -A app.workers.celery_app worker --loglevel=warning --concurrency=8 -Q default,email,maintenance
+    volumes: []
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ---------------------------------------------------------------------------
+  # Celery Beat
+  # ---------------------------------------------------------------------------
+  celery_beat:
+    restart: always
+    volumes: []
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+
+  # ---------------------------------------------------------------------------
+  # Frontend – production build served via nginx
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+      args:
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL}
+        - VITE_APP_NAME=${VITE_APP_NAME:-Building Management System}
+    restart: always
+    ports: []
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+  # ---------------------------------------------------------------------------
+  # Nginx – reverse proxy with SSL termination
+  # ---------------------------------------------------------------------------
+  nginx:
+    build:
+      context: ./devops/nginx
+      dockerfile: Dockerfile
+    container_name: bms_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./devops/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./devops/nginx/ssl:/etc/nginx/ssl:ro
+      - ./devops/nginx/certbot/www:/var/www/certbot:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - bms_network
+    depends_on:
+      - frontend
+      - backend
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+volumes:
+  nginx_logs:
+    driver: local
